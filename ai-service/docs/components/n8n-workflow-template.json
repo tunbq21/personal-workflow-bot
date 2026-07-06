@@ -1,0 +1,175 @@
+{
+  "name": "Personal Workflow Bot Integrations",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "save-task",
+        "options": {}
+      },
+      "id": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "<YOUR_SPREADSHEET_ID>",
+        "range": "A:G",
+        "options": {}
+      },
+      "id": "2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "value1": "={{ $json.notification_channel }}",
+              "value2": "instagram",
+              "output": 0
+            },
+            {
+              "value1": "={{ $json.notification_channel }}",
+              "value2": "facebook",
+              "output": 1
+            },
+            {
+              "value1": "={{ $json.notification_channel }}",
+              "value2": "telegram",
+              "output": 2
+            }
+          ]
+        }
+      },
+      "id": "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+      "name": "Switch Channel",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v19.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headersUi": {
+          "parameter": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR_META_PAGE_ACCESS_TOKEN>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"<YOUR_INSTAGRAM_USER_ID>\"\n  },\n  \"message\": {\n    \"text\": \"🔔 *Ghi nhận công việc mới vào Google Sheets*\\n\\n📌 *Tên việc:* {{ $node[\\\"Webhook\\\"].json.task_name }}\\n⏰ *Deadline:* {{ $node[\\\"Webhook\\\"].json.deadline }}\\n🔥 *Độ ưu tiên:* {{ $node[\\\"Webhook\\\"].json.priority }}\\n📝 *Ghi chú:* {{ $node[\\\"Webhook\\\"].json.note }}\"\n  }\n}"
+      },
+      "id": "4a5b6c7d-8e9f-0a1b-2c3d-4e5f6a7b8c9d",
+      "name": "Instagram DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [900, 150]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v19.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headersUi": {
+          "parameter": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR_META_PAGE_ACCESS_TOKEN>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"<YOUR_FACEBOOK_USER_PSID>\"\n  },\n  \"message\": {\n    \"text\": \"🔔 *Ghi nhận công việc mới vào Google Sheets*\\n\\n📌 *Tên việc:* {{ $node[\\\"Webhook\\\"].json.task_name }}\\n⏰ *Deadline:* {{ $node[\\\"Webhook\\\"].json.deadline }}\\n🔥 *Độ ưu tiên:* {{ $node[\\\"Webhook\\\"].json.priority }}\\n📝 *Ghi chú:* {{ $node[\\\"Webhook\\\"].json.note }}\"\n  }\n}"
+      },
+      "id": "5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d",
+      "name": "Facebook DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "<YOUR_TELEGRAM_CHAT_ID>",
+        "text": "=🔔 *Ghi nhận công việc mới vào Google Sheets*\n\n📌 *Tên việc:* {{ $node[\"Webhook\"].json.task_name }}\n⏰ *Deadline:* {{ $node[\"Webhook\"].json.deadline }}\n🔥 *Độ ưu tiên:* {{ $node[\"Webhook\"].json.priority }}\n📝 *Ghi chú:* {{ $node[\"Webhook\"].json.note }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "6a7b8c9d-0e1f-2a3b-4c5d-6e7f8a9b0c1d",
+      "name": "Telegram Bot",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [900, 450]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Switch Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Channel": {
+      "main": [
+        [
+          {
+            "node": "Instagram DM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Facebook DM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram Bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

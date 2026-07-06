@@ -10,3 +10,6 @@ wheels/
 .venv
 .env
 **/ai-service/.env
+
+# Ignore n8n workflow backups
+n8n-workflow/

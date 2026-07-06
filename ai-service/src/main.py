@@ -1,6 +1,10 @@
 import logging
 import sys
 
+# Reconfigure stdout to support UTF-8 Vietnamese characters on Windows
+if sys.platform.startswith("win"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 from langchain_core.messages import HumanMessage
 
 from src.database import get_checkpointer
@@ -21,17 +25,19 @@ def main():
     print("====================================================")
 
     # 1. Initialize MongoDB checkpointer
-    checkpointer = None
+    from langgraph.checkpoint.memory import MemorySaver
+
     try:
         checkpointer = get_checkpointer()
     except Exception as e:
         logger.warning(
-            "⚠️  MongoDB connection failed. Running WITHOUT persistent checkpointing. "
-            "Conversational history will not be saved. "
+            "⚠️  MongoDB connection failed. Falling back to MemorySaver. "
+            "Conversational history will be saved in memory for this session, but lost upon exit. "
             f"Error details: {e}"
         )
+        checkpointer = MemorySaver()
         print(
-            "\n[WARNING] Chạy ở chế độ KHÔNG lưu trạng thái (Memory Checkpointer sẽ không khả dụng).\n"
+            "\n[WARNING] Chạy ở chế độ bộ nhớ tạm thời (MemorySaver). Trạng thái sẽ mất khi tắt chương trình.\n"
         )
 
     # 2. Compile Graph
