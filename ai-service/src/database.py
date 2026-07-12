@@ -27,9 +27,12 @@ def get_checkpointer() -> MongoDBSaver:
         logger.info("Successfully connected to MongoDB.")
 
         checkpointer = MongoDBSaver(client, db_name=MONGODB_DB_NAME)
-        checkpointer.setup()
         logger.info(f"MongoDB checkpointer initialized on database: {MONGODB_DB_NAME}")
         return checkpointer
     except Exception as e:
         logger.error(f"Failed to connect to MongoDB: {e}")
         raise e
+
+def get_db():
+    client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=5000)
+    return client[MONGODB_DB_NAME]

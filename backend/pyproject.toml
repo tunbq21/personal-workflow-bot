@@ -10,6 +10,7 @@ dependencies = [
     "motor>=3.7.1",
     "python-dotenv>=1.2.2",
     "redis>=8.0.1",
+    "slowapi>=0.1.9",
     "sse-starlette>=3.4.5",
     "uvicorn>=0.50.0",
 ]

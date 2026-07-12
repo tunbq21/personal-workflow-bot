@@ -1,0 +1,208 @@
+.message-row {
+  display: flex;
+  gap: 12px;
+  padding: 6px 24px;
+  animation: fadeIn 0.25s ease;
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.message-row--agent {
+  align-items: flex-start;
+  animation: slideInLeft 0.2s ease;
+}
+
+.message-row--user {
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  animation: slideInRight 0.2s ease;
+}
+
+/* ─── Agent Avatar ─────────────────────────────────────────────────────────── */
+.agent-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+  margin-top: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── Message Body ─────────────────────────────────────────────────────────── */
+.message-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(680px, calc(100% - 54px));
+}
+
+.message-row--user .message-body {
+  align-items: flex-end;
+}
+
+/* ─── Meta row (sender name + time) ──────────────────────────────────────── */
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+.message-meta--user { justify-content: flex-end; }
+
+.message-sender {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.message-time {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* ─── Bubble ──────────────────────────────────────────────────────────────── */
+.message-bubble {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.message-bubble--agent {
+  background: var(--bg-agent-msg);
+  border: 1px solid var(--border);
+  border-top-left-radius: var(--radius-sm);
+  color: var(--text-primary);
+}
+
+.message-bubble--user {
+  background: var(--bg-user-msg);
+  border: 1px solid rgba(31, 111, 235, 0.3);
+  border-bottom-right-radius: var(--radius-sm);
+  color: #fff;
+}
+
+.message-text-user {
+  white-space: pre-wrap;
+}
+
+/* ─── Stream cursor ────────────────────────────────────────────────────────── */
+.stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent-blue);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: typing-dot 0.8s step-end infinite;
+  border-radius: 1px;
+}
+
+/* ─── Typing Indicator ─────────────────────────────────────────────────────── */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 2px 0;
+}
+.typing-indicator span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  animation: typing-dot 1.2s infinite;
+}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+/* ─── Action Card ──────────────────────────────────────────────────────────── */
+.action-card {
+  margin-top: 10px;
+  background: rgba(63, 185, 80, 0.06);
+  border: 1px solid rgba(63, 185, 80, 0.25);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  animation: fadeIn 0.3s ease;
+}
+
+.action-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(63, 185, 80, 0.08);
+  border-bottom: 1px solid rgba(63, 185, 80, 0.15);
+}
+
+.action-card-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(63, 185, 80, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-green);
+}
+
+.action-card-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.action-card-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent-green);
+}
+
+.action-card-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-card-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.action-card-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.action-card-value {
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.action-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-top: 1px solid rgba(63, 185, 80, 0.12);
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}

@@ -1,15 +1,18 @@
 import logging
-import uuid
-from fastapi import BackgroundTasks, FastAPI, Query
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from motor.motor_asyncio import AsyncIOMotorClient
-from pydantic import BaseModel
-from sse_starlette.sse import EventSourceResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
-from src.config import HOST, PORT, MONGODB_URI, MONGODB_DB_NAME
-from src.queue import publish_task, stream_response
+from src.core.config import HOST, PORT, ALLOWED_ORIGINS
+from src.core.rate_limit import limiter
+from src.core.exceptions import DatabaseConnectionError
+from src.api.router import api_router
+from src.services.database import DatabaseService
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,83 +20,58 @@ logging.basicConfig(
 )
 logger = logging.getLogger("main")
 
-app = FastAPI(title="Personal Assistant Backend")
 
-# CORS middleware to allow connections from frontend
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Handle startup and shutdown events."""
+    # Startup
+    logger.info("Connecting to database on startup...")
+    DatabaseService.connect()
+    yield
+    # Shutdown (cleanup if needed)
+    logger.info("Application shutting down.")
+
+
+app = FastAPI(title="Personal Assistant Backend", lifespan=lifespan)
+
+# Register SlowAPI
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Global Exception Handler for Database
+@app.exception_handler(DatabaseConnectionError)
+async def database_exception_handler(request: Request, exc: DatabaseConnectionError):
+    logger.error(f"Global Exception caught: {exc.message}")
+    return JSONResponse(
+        status_code=500,
+        content={"message": "Internal Server Error", "details": exc.message},
+    )
+
+# CORS middleware — specific methods/headers only (no wildcards for production)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key", "Accept", "Cache-Control"],
 )
 
-# Initialize Async MongoDB Client
-mongo_client = AsyncIOMotorClient(MONGODB_URI)
-db = mongo_client[MONGODB_DB_NAME]
+# Remove the old deprecated on_event startup handler (replaced by lifespan above)
 
-# Mount frontend static directory
-app.mount("/static", StaticFiles(directory="../frontend"), name="static")
+# Mount frontend static directory (Vite build output)
+try:
+    app.mount("/static", StaticFiles(directory="../frontend/dist"), name="static")
+except RuntimeError:
+    logger.warning("Frontend dist directory not found. Run 'npm run build' in /frontend first.")
+
 
 @app.get("/")
 async def read_index():
-    """Serves the front page index.html."""
-    return FileResponse("../frontend/index.html")
+    """Serves the front page index.html from Vite build output."""
+    return FileResponse("../frontend/dist/index.html")
 
-@app.get("/api/tasks")
-async def get_tasks_endpoint():
-    """Fetches all task logs stored in MongoDB tasks collection."""
-    logger.info("Fetching tasks from MongoDB...")
-    try:
-        cursor = db.tasks.find().sort("timestamp", -1).limit(50)
-        tasks = []
-        async for document in cursor:
-            # Convert ObjectId to string
-            document["id"] = str(document["_id"])
-            del document["_id"]
-            tasks.append(document)
-        return tasks
-    except Exception as e:
-        logger.error(f"Error fetching tasks from MongoDB: {e}")
-        # Return fallback mock tasks if MongoDB queries fail
-        return [
-            { "id": "mock-1", "source": "telegram", "name": "Họp thiết kế kiến trúc hệ thống bất đồng bộ", "deadline": "Ngày mai lúc 9h sáng", "priority": "High", "status": "Synced to Sheets" },
-            { "id": "mock-2", "source": "instagram", "name": "Mua thức ăn cho mèo", "deadline": "Chiều nay lúc 15h", "priority": "Medium", "status": "Synced to Sheets" }
-        ]
-
-
-class ChatRequest(BaseModel):
-    message: str
-    thread_id: str
-
-
-@app.post("/api/chat")
-async def chat_endpoint(request: ChatRequest, background_tasks: BackgroundTasks):
-    """Receives chat request, queues it to RabbitMQ, and returns a unique task_id."""
-    task_id = str(uuid.uuid4())
-    logger.info(
-        f"Received chat request on thread {request.thread_id}. Generated task_id: {task_id}"
-    )
-
-    # Queue it synchronously to make sure it's in the queue before client tries to stream
-    await publish_task(
-        thread_id=request.thread_id,
-        message=request.message,
-        task_id=task_id,
-    )
-
-    return {"task_id": task_id}
-
-
-@app.get("/api/chat/stream")
-async def chat_stream_endpoint(
-    task_id: str = Query(
-        ..., description="The task_id returned by POST /api/chat"
-    ),
-):
-    """Establishes Server-Sent Events (SSE) stream to push AI tokens in real time."""
-    logger.info(f"Establishing SSE stream for task_id: {task_id}")
-    return EventSourceResponse(stream_response(task_id))
+# Include all API routes
+app.include_router(api_router, prefix="/api")
 
 
 if __name__ == "__main__":

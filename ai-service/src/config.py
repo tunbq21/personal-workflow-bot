@@ -6,7 +6,7 @@ load_dotenv()
 
 # App Configuration
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").lower()
-LLM_MODEL = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+LLM_MODEL = os.getenv("LLM_MODEL", "gemini-3.5-flash")
 
 # API Keys
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -47,7 +47,9 @@ def get_llm():
         return ChatGoogleGenerativeAI(
             model=LLM_MODEL,
             google_api_key=GEMINI_API_KEY,
+            api_version="v1alpha",
             temperature=0,
+            streaming=True,
         )
     elif LLM_PROVIDER == "openai":
         if not OPENAI_API_KEY:

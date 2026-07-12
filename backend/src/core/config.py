@@ -6,6 +6,19 @@ load_dotenv()
 PORT = int(os.getenv("PORT", "8000"))
 HOST = os.getenv("HOST", "0.0.0.0")
 
+# Security
+_api_key_raw = os.getenv("API_KEY")
+if not _api_key_raw:
+    raise ValueError(
+        "FATAL: API_KEY environment variable is not set. "
+        "Please set it in your .env file before starting the server."
+    )
+API_KEY: str = _api_key_raw
+ALLOWED_ORIGINS = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:5173,http://localhost:3000,http://localhost:8000"
+).split(",")
+
 # RabbitMQ
 RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 RABBITMQ_QUEUE = os.getenv("RABBITMQ_QUEUE", "ai.request")

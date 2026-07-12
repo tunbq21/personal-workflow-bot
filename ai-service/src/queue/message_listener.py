@@ -32,6 +32,7 @@ class RabbitMQConsumer:
                 task_id = data.get("task_id")
                 thread_id = data.get("thread_id")
                 msg_content = data.get("message")
+                user_settings = data.get("settings", {})
 
                 if not task_id or not thread_id or not msg_content:
                     raise ValueError(
@@ -42,6 +43,7 @@ class RabbitMQConsumer:
                     task_id=task_id,
                     thread_id=thread_id,
                     message_content=msg_content,
+                    settings=user_settings,
                     publisher=self._publisher,
                 )
             except Exception as e:

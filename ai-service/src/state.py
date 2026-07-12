@@ -19,3 +19,5 @@ class AgentState(TypedDict, total=False):
     pending_task: (
         ExtractedTaskData | None
     )  # Holds the task temporarily during channel confirmation
+    waiting_for: str | None  # "channel" or "missing_info"
+    user_settings: dict | None
